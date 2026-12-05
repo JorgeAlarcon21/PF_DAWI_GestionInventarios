@@ -1,0 +1,28 @@
+# IntelliJ IDEA
+.idea/
+*.iml
+
+# Visual Studio Code
+.vscode/
+
+# Backend - Java y Maven
+target/
+*.class
+*.log
+
+# Frontend - Angular
+node_modules/
+dist/
+.angular/
+coverage/
+
+# Configuraciones privadas
+.env
+.env.*
+!.env.example
+application-local.properties
+application-local.yml
+
+# Archivos del sistema
+.DS_Store
+Thumbs.db
