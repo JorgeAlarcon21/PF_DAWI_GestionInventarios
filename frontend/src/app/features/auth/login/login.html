@@ -1,0 +1,134 @@
+<main class="login-contenedor">
+
+  <section class="login-card">
+
+    <header class="login-header">
+
+      <span class="marca">
+        GESTIÓN DE INVENTARIOS
+      </span>
+
+      <h1>Iniciar sesión</h1>
+
+      <p>Ingresa tus credenciales para continuar</p>
+
+    </header>
+
+    <form
+      [formGroup]="formulario"
+      (ngSubmit)="iniciarSesion()">
+
+      <!-- Nombre de usuario -->
+      <div class="campo">
+
+        <label for="username">
+          Nombre de usuario
+        </label>
+
+        <input
+          id="username"
+          type="text"
+          formControlName="username"
+          placeholder="Ingrese su usuario"
+          autocomplete="username">
+
+        @if (
+          formulario.controls.username.touched &&
+          formulario.controls.username.hasError('required')
+        ) {
+          <small class="error">
+            El nombre de usuario es obligatorio.
+          </small>
+        }
+
+      </div>
+
+      <!-- Contraseña -->
+      <div class="campo">
+
+        <label for="password">
+          Contraseña
+        </label>
+
+        <div class="password-contenedor">
+
+          <input
+            id="password"
+            [type]="mostrarPassword() ? 'text' : 'password'"
+            formControlName="password"
+            placeholder="Ingrese su contraseña"
+            autocomplete="current-password">
+
+          <button
+            type="button"
+            class="password-toggle"
+            (click)="alternarPassword()">
+
+            {{ mostrarPassword() ? 'Ocultar' : 'Mostrar' }}
+
+          </button>
+
+        </div>
+
+        @if (
+          formulario.controls.password.touched &&
+          formulario.controls.password.hasError('required')
+        ) {
+          <small class="error">
+            La contraseña es obligatoria.
+          </small>
+        }
+
+      </div>
+
+      <!-- Mensajes -->
+      @if (mensajeError()) {
+
+        <div class="alerta alerta-error" role="alert">
+          {{ mensajeError() }}
+        </div>
+
+      }
+
+      @if (mensajeExito()) {
+
+        <div class="alerta alerta-exito" role="status">
+          {{ mensajeExito() }}
+        </div>
+
+      }
+
+      <!-- Botón principal -->
+      <button
+        class="btn-login"
+        type="submit"
+        [disabled]="cargando()">
+
+        @if (cargando()) {
+          Iniciando sesión...
+        } @else {
+          Iniciar sesión
+        }
+
+      </button>
+
+    </form>
+
+    <!-- Navegación -->
+    <div class="navegacion">
+
+      ¿No tienes una cuenta?
+
+      <a routerLink="/registro">
+        Regístrate
+      </a>
+
+    </div>
+
+    <footer>
+      Sistema de Gestión de Inventarios
+    </footer>
+
+  </section>
+
+</main>
