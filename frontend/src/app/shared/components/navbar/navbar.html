@@ -1,0 +1,77 @@
+<header class="navbar">
+
+  <div class="navbar-marca">
+
+    <div class="logo">GI</div>
+
+    <div>
+      <span class="marca-titulo">
+        Gestión de Inventarios
+      </span>
+
+      <span class="marca-subtitulo">
+        Sistema de administración
+      </span>
+    </div>
+
+  </div>
+
+  <nav class="navbar-menu">
+
+    <a
+      routerLink="/inicio"
+      routerLinkActive="activo">
+      Inicio
+    </a>
+
+    <span class="pendiente" title="Pendiente de integración">
+      Categorías
+    </span>
+
+    <span class="pendiente" title="Pendiente de integración">
+      Materiales
+    </span>
+
+    <span class="pendiente" title="Pendiente de integración">
+      Movimientos
+    </span>
+
+  </nav>
+
+  <div class="navbar-usuario">
+
+    <div class="usuario-info">
+
+      <span class="usuario-etiqueta">
+        Usuario conectado
+      </span>
+
+      <strong>
+        {{ authService.usuarioActual()?.username }}
+      </strong>
+
+    </div>
+
+    <button
+      type="button"
+      class="btn-logout"
+      (click)="cerrarSesion()"
+      [disabled]="cerrandoSesion()">
+
+      {{ cerrandoSesion()
+          ? 'Cerrando sesión...'
+          : 'Cerrar sesión' }}
+
+    </button>
+
+  </div>
+
+</header>
+
+@if (mensajeError()) {
+
+  <div class="mensaje-error" role="alert">
+    {{ mensajeError() }}
+  </div>
+
+}

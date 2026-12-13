@@ -9,6 +9,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.Map;
 
@@ -47,5 +48,16 @@ public class GlobalExceptionHandler {
                         "mensaje",
                         "No se puede eliminar el registro porque está relacionado con otros datos."
                 ));
+    }
+    @ExceptionHandler(ResponseStatusException.class)
+    public ResponseEntity<Map<String, String>> manejarEstado(
+            ResponseStatusException ex) {
+
+        String mensaje = ex.getReason() != null
+                ? ex.getReason()
+                : "No se pudo procesar la solicitud";
+
+        return ResponseEntity.status(ex.getStatusCode())
+                .body(Map.of("mensaje", mensaje));
     }
 }
