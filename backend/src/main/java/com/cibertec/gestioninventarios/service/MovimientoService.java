@@ -2,6 +2,8 @@ package com.cibertec.gestioninventarios.service;
 
 import com.cibertec.gestioninventarios.dto.MovimientoRequest;
 import com.cibertec.gestioninventarios.dto.MovimientoResponse;
+import com.cibertec.gestioninventarios.exception.RecursoNoEncontradoException;
+import com.cibertec.gestioninventarios.exception.StockInsuficienteException;
 import com.cibertec.gestioninventarios.model.Material;
 import com.cibertec.gestioninventarios.model.Movimiento;
 import com.cibertec.gestioninventarios.model.TipoMovimiento;
@@ -28,17 +30,17 @@ public class MovimientoService {
     @Transactional
     public MovimientoResponse registrarMovimiento(MovimientoRequest request, String username) {
         Material material = materialRepository.findById(request.materialId())
-                .orElseThrow(() -> new RuntimeException("Material no encontrado"));
+                .orElseThrow(() -> new RecursoNoEncontradoException("Material no encontrado"));
 
         Usuario usuario = usuarioRepository.findByUsername(username)
-                .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+                .orElseThrow(() -> new RecursoNoEncontradoException("Usuario no encontrado"));
 
         int nuevoStock = material.getStock();
         if (request.tipo() == TipoMovimiento.ENTRADA) {
             nuevoStock += request.cantidad();
         } else if (request.tipo() == TipoMovimiento.SALIDA) {
             if (request.cantidad() > material.getStock()) {
-                throw new RuntimeException("Stock insuficiente para realizar la salida");
+                throw new StockInsuficienteException("Stock insuficiente para realizar la salida");
             }
             nuevoStock -= request.cantidad();
         }
