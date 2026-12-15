@@ -1,0 +1,116 @@
+<main class="pagina">
+
+  <h1>Movimientos</h1>
+  <p class="subtitulo">
+    Registra entradas y salidas de materiales. El responsable es el usuario
+    de la sesión actual.
+  </p>
+
+  @if (mensajeExito()) {
+    <div class="mensaje mensaje-ok" role="status">{{ mensajeExito() }}</div>
+  }
+
+  @if (mensajeError()) {
+    <div class="mensaje mensaje-error-pagina" role="alert">{{ mensajeError() }}</div>
+  }
+
+  <div class="pagina-rejilla">
+
+    <section class="tarjeta">
+
+      <h2>Nuevo movimiento</h2>
+
+      <form [formGroup]="formulario" (ngSubmit)="registrar()" novalidate>
+
+        <div class="campo">
+          <label for="materialId">Material</label>
+          <select id="materialId" formControlName="materialId">
+            <option [ngValue]="0" disabled>Seleccione un material</option>
+            @for (material of materiales(); track material.id) {
+              <option [ngValue]="material.id">
+                {{ material.nombre }} (stock: {{ material.stock }})
+              </option>
+            }
+          </select>
+          @if (formulario.controls.materialId.touched && formulario.controls.materialId.invalid) {
+            <span class="error-campo">Debe seleccionar un material</span>
+          }
+        </div>
+
+        <div class="campo">
+          <label for="tipo">Tipo</label>
+          <select id="tipo" formControlName="tipo">
+            <option value="ENTRADA">Entrada</option>
+            <option value="SALIDA">Salida</option>
+          </select>
+        </div>
+
+        <div class="campo">
+          <label for="cantidad">Cantidad</label>
+          <input id="cantidad" type="number" min="1" step="1" formControlName="cantidad">
+          @if (formulario.controls.cantidad.touched && formulario.controls.cantidad.invalid) {
+            <span class="error-campo">La cantidad debe ser mayor a 0</span>
+          }
+        </div>
+
+        <div class="campo">
+          <label for="observacion">Observación</label>
+          <textarea id="observacion" rows="2" formControlName="observacion" maxlength="250"></textarea>
+        </div>
+
+        <div class="acciones-form">
+          <button type="submit" class="btn" [disabled]="guardando()">
+            {{ guardando() ? 'Registrando...' : 'Registrar movimiento' }}
+          </button>
+        </div>
+
+      </form>
+
+    </section>
+
+    <section class="tarjeta">
+
+      <h2>Historial</h2>
+
+      @if (cargando()) {
+        <div class="tabla-vacia">Cargando historial...</div>
+      } @else if (movimientos().length === 0) {
+        <div class="tabla-vacia">Aún no hay movimientos registrados.</div>
+      } @else {
+        <table class="tabla">
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th>Material</th>
+              <th>Tipo</th>
+              <th>Cantidad</th>
+              <th>Saldo</th>
+              <th>Usuario</th>
+              <th>Observación</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (movimiento of movimientos(); track movimiento.id) {
+              <tr>
+                <td>{{ movimiento.fecha | date: 'dd/MM/yyyy HH:mm' }}</td>
+                <td>{{ movimiento.materialNombre }}</td>
+                <td>
+                  <span [class]="movimiento.tipo === 'ENTRADA' ? 'insignia insignia-entrada' : 'insignia insignia-salida'">
+                    {{ movimiento.tipo }}
+                  </span>
+                </td>
+                <td>{{ movimiento.cantidad }}</td>
+                <td>{{ movimiento.stockActual }}</td>
+                <td>{{ movimiento.username }}</td>
+                <td>{{ movimiento.observacion }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+
+    </section>
+
+  </div>
+
+</main>
