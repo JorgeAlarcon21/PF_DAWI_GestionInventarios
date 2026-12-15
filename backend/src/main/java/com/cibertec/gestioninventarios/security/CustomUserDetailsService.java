@@ -32,7 +32,7 @@ public class CustomUserDetailsService
         return User.builder()
                 .username(usuario.getUsername())
                 .password(usuario.getPassword())
-                .roles("USER")
+                .roles(usuario.getRol().name())
                 .build();
     }
 }

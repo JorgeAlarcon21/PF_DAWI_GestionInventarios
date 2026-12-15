@@ -1,6 +1,8 @@
 package com.cibertec.gestioninventarios.config;
 
 import com.cibertec.gestioninventarios.security.CustomUserDetailsService;
+import jakarta.servlet.DispatcherType;
+import jakarta.servlet.http.HttpServletResponse;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -28,7 +30,9 @@ import org.springframework.security.web.authentication.session.CompositeSessionA
 import org.springframework.security.web.csrf.CsrfTokenRepository;
 import org.springframework.security.web.csrf.HttpSessionCsrfTokenRepository;
 import org.springframework.security.web.csrf.CsrfAuthenticationStrategy;
+import org.springframework.security.web.csrf.CsrfException;
 
+import java.io.IOException;
 import java.util.List;
 
 @Configuration
@@ -115,24 +119,39 @@ public class SecurityConfig {
                                 "/api/usuarios/login"
                         ).permitAll()
 
-                        .anyRequest().authenticated()
+                        .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
+
+                        .requestMatchers(HttpMethod.GET,
+                                "/api/usuarios/me",
+                                "/api/categorias/**", "/api/materiales/**",
+                                "/api/movimientos"
+                        ).hasAnyRole("ADMIN", "USER")
+
+                        .requestMatchers(HttpMethod.POST, "/api/movimientos")
+                        .hasAnyRole("ADMIN", "USER")
+
+                        .requestMatchers(HttpMethod.POST, "/api/categorias", "/api/materiales")
+                        .hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/api/categorias/*", "/api/materiales/*")
+                        .hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/api/categorias/*", "/api/materiales/*")
+                        .hasRole("ADMIN")
+
+                        .anyRequest().denyAll()
                 )
 
                 .exceptionHandling(exception -> exception
 
-                        .authenticationEntryPoint((request, response, ex) -> {
-
-                            response.setStatus(401);
-                            response.setContentType(
-                                    "application/json;charset=UTF-8"
-                            );
-
-                            response.getWriter().write(
-                                    "{\"mensaje\":\"Debe iniciar sesión\"}"
-                            );
-                        })
+                        .authenticationEntryPoint((request, response, ex) ->
+                                responderSinSesion(response))
 
                         .accessDeniedHandler((request, response, ex) -> {
+
+                            // CSRF se comprueba antes que la autorización de las rutas.
+                            if (ex instanceof CsrfException && !securityContextRepository.containsContext(request)) {
+                                responderSinSesion(response);
+                                return;
+                            }
 
                             response.setStatus(403);
                             response.setContentType(
@@ -140,7 +159,9 @@ public class SecurityConfig {
                             );
 
                             response.getWriter().write(
-                                    "{\"mensaje\":\"Acceso denegado o token CSRF inválido\"}"
+                                    ex instanceof CsrfException
+                                            ? "{\"mensaje\":\"Actualiza la página e inténtalo de nuevo. El token CSRF no es válido.\"}"
+                                            : "{\"mensaje\":\"No tienes permiso para realizar esta acción.\"}"
                             );
                         })
                 )
@@ -166,5 +187,11 @@ public class SecurityConfig {
                 );
 
         return http.build();
+    }
+
+    private void responderSinSesion(HttpServletResponse response) throws IOException {
+        response.setStatus(401);
+        response.setContentType("application/json;charset=UTF-8");
+        response.getWriter().write("{\"mensaje\":\"Debe iniciar sesión\"}");
     }
 }

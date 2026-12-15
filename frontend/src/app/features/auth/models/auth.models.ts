@@ -17,10 +17,14 @@ export interface LoginRequest {
   password: string;
 }
 
+export type RolUsuario = 'ADMIN' | 'USER';
+
+export interface UsuarioAutenticado extends UsuarioResponse {
+  rol: RolUsuario;
+}
+
 // 4. Respuesta de inicio de sesión
-export interface LoginResponse {
-  id: number;
-  username: string;
+export interface LoginResponse extends UsuarioAutenticado {
   mensaje: string;
 }
 

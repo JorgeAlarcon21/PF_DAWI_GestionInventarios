@@ -4,4 +4,8 @@
 
 }
 
+@if (authService.mensajeAcceso()) {
+  <div class="mensaje mensaje-error-pagina" role="alert">{{ authService.mensajeAcceso() }}</div>
+}
+
 <router-outlet></router-outlet>

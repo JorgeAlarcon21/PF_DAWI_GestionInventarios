@@ -7,6 +7,7 @@ import {
 import { HttpErrorResponse } from '@angular/common/http';
 import { finalize } from 'rxjs';
 
+import { AuthService } from '../../core/services/auth.service';
 import { MaterialService } from '../../core/services/material.service';
 import { CategoriaService } from '../../core/services/categoria.service';
 import { Material } from './models/material.models';
@@ -25,6 +26,7 @@ export class Materiales implements OnInit {
 
   // 1. Inyección de dependencias
   private readonly fb = inject(FormBuilder);
+  protected readonly esAdmin = inject(AuthService).esAdmin;
   private readonly materialService = inject(MaterialService);
   private readonly categoriaService = inject(CategoriaService);
 
@@ -46,7 +48,9 @@ export class Materiales implements OnInit {
   });
 
   ngOnInit(): void {
-    this.cargarCategorias();
+    if (this.esAdmin()) {
+      this.cargarCategorias();
+    }
     this.cargar();
   }
 

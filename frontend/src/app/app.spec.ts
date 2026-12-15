@@ -11,7 +11,8 @@ describe('App', () => {
   const autenticado = signal(false);
 
   const authServiceMock = {
-    autenticado: autenticado
+    autenticado: autenticado,
+    mensajeAcceso: signal('')
   };
 
   beforeEach(async () => {
