@@ -14,54 +14,56 @@
     <div class="mensaje mensaje-error-pagina" role="alert">{{ mensajeError() }}</div>
   }
 
-  <div class="pagina-rejilla">
+  <div [class.pagina-rejilla]="esAdmin()">
 
-    <section class="tarjeta">
+    @if (esAdmin()) {
+      <section class="tarjeta">
 
-      <h2>{{ editandoId() === null ? 'Nuevo material' : 'Editar material' }}</h2>
+        <h2>{{ editandoId() === null ? 'Nuevo material' : 'Editar material' }}</h2>
 
-      <form [formGroup]="formulario" (ngSubmit)="guardar()" novalidate>
+        <form [formGroup]="formulario" (ngSubmit)="guardar()" novalidate>
 
-        <div class="campo">
-          <label for="nombre">Nombre</label>
-          <input id="nombre" type="text" formControlName="nombre" maxlength="100">
-          @if (formulario.controls.nombre.touched && formulario.controls.nombre.invalid) {
-            <span class="error-campo">El nombre es obligatorio (máximo 100 caracteres)</span>
-          }
-        </div>
-
-        <div class="campo">
-          <label for="descripcion">Descripción</label>
-          <textarea id="descripcion" rows="3" formControlName="descripcion" maxlength="250"></textarea>
-        </div>
-
-        <div class="campo">
-          <label for="categoriaId">Categoría</label>
-          <select id="categoriaId" formControlName="categoriaId">
-            <option [ngValue]="0" disabled>Seleccione una categoría</option>
-            @for (categoria of categorias(); track categoria.id) {
-              <option [ngValue]="categoria.id">{{ categoria.nombre }}</option>
+          <div class="campo">
+            <label for="nombre">Nombre</label>
+            <input id="nombre" type="text" formControlName="nombre" maxlength="100">
+            @if (formulario.controls.nombre.touched && formulario.controls.nombre.invalid) {
+              <span class="error-campo">El nombre es obligatorio (máximo 100 caracteres)</span>
             }
-          </select>
-          @if (formulario.controls.categoriaId.touched && formulario.controls.categoriaId.invalid) {
-            <span class="error-campo">Debe seleccionar una categoría</span>
-          }
-        </div>
+          </div>
 
-        <div class="acciones-form">
-          <button type="submit" class="btn" [disabled]="guardando()">
-            {{ guardando() ? 'Guardando...' : (editandoId() === null ? 'Registrar' : 'Actualizar') }}
-          </button>
-          @if (editandoId() !== null) {
-            <button type="button" class="btn btn-secundario" (click)="cancelarEdicion()">
-              Cancelar
+          <div class="campo">
+            <label for="descripcion">Descripción</label>
+            <textarea id="descripcion" rows="3" formControlName="descripcion" maxlength="250"></textarea>
+          </div>
+
+          <div class="campo">
+            <label for="categoriaId">Categoría</label>
+            <select id="categoriaId" formControlName="categoriaId">
+              <option [ngValue]="0" disabled>Seleccione una categoría</option>
+              @for (categoria of categorias(); track categoria.id) {
+                <option [ngValue]="categoria.id">{{ categoria.nombre }}</option>
+              }
+            </select>
+            @if (formulario.controls.categoriaId.touched && formulario.controls.categoriaId.invalid) {
+              <span class="error-campo">Debe seleccionar una categoría</span>
+            }
+          </div>
+
+          <div class="acciones-form">
+            <button type="submit" class="btn" [disabled]="guardando()">
+              {{ guardando() ? 'Guardando...' : (editandoId() === null ? 'Registrar' : 'Actualizar') }}
             </button>
-          }
-        </div>
+            @if (editandoId() !== null) {
+              <button type="button" class="btn btn-secundario" (click)="cancelarEdicion()">
+                Cancelar
+              </button>
+            }
+          </div>
 
-      </form>
+        </form>
 
-    </section>
+      </section>
+    }
 
     <section class="tarjeta">
 
@@ -79,7 +81,9 @@
               <th>Descripción</th>
               <th>Categoría</th>
               <th>Stock</th>
-              <th>Acciones</th>
+              @if (esAdmin()) {
+                <th>Acciones</th>
+              }
             </tr>
           </thead>
           <tbody>
@@ -92,22 +96,24 @@
                   <strong>{{ material.stock }}</strong>
                   <span [class]="claseStock(material.stock)">{{ textoStock(material.stock) }}</span>
                 </td>
-                <td>
-                  <div class="acciones">
-                    @if (eliminandoId() === material.id) {
-                      <span>¿Eliminar?</span>
-                      <button type="button" class="btn btn-peligro btn-chico"
-                        (click)="confirmarEliminacion(material.id)">Sí, eliminar</button>
-                      <button type="button" class="btn btn-secundario btn-chico"
-                        (click)="cancelarEliminacion()">No</button>
-                    } @else {
-                      <button type="button" class="btn btn-chico"
-                        (click)="editar(material)">Editar</button>
-                      <button type="button" class="btn btn-peligro btn-chico"
-                        (click)="pedirConfirmacion(material.id)">Eliminar</button>
-                    }
-                  </div>
-                </td>
+                @if (esAdmin()) {
+                  <td>
+                    <div class="acciones">
+                      @if (eliminandoId() === material.id) {
+                        <span>¿Eliminar?</span>
+                        <button type="button" class="btn btn-peligro btn-chico"
+                          (click)="confirmarEliminacion(material.id)">Sí, eliminar</button>
+                        <button type="button" class="btn btn-secundario btn-chico"
+                          (click)="cancelarEliminacion()">No</button>
+                      } @else {
+                        <button type="button" class="btn btn-chico"
+                          (click)="editar(material)">Editar</button>
+                        <button type="button" class="btn btn-peligro btn-chico"
+                          (click)="pedirConfirmacion(material.id)">Eliminar</button>
+                      }
+                    </div>
+                  </td>
+                }
               </tr>
             }
           </tbody>

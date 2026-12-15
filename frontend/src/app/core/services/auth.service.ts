@@ -23,6 +23,7 @@ import { API_CONFIG } from '../config/api.config';
 import {
   UsuarioRequest,
   UsuarioResponse,
+  UsuarioAutenticado,
   LoginRequest,
   LoginResponse,
   CsrfResponse
@@ -39,13 +40,19 @@ export class AuthService {
 
   // 1. Estado del usuario
   private readonly usuarioSignal =
-    signal<UsuarioResponse | null>(null);
+    signal<UsuarioAutenticado | null>(null);
+
+  readonly mensajeAcceso = signal('');
 
   readonly usuarioActual =
     this.usuarioSignal.asReadonly();
 
   readonly autenticado = computed(
     () => this.usuarioSignal() !== null
+  );
+
+  readonly esAdmin = computed(
+    () => this.usuarioSignal()?.rol === 'ADMIN'
   );
 
   // 2. Obtener token CSRF
@@ -78,29 +85,34 @@ export class AuthService {
     ).pipe(
 
       tap(response => {
+        this.mensajeAcceso.set('');
         this.usuarioSignal.set({
           id: response.id,
-          username: response.username
+          username: response.username,
+          rol: response.rol
         });
       })
     );
   }
 
   // 5. Consultar usuario autenticado
-  obtenerUsuarioActual(): Observable<UsuarioResponse> {
+  obtenerUsuarioActual(): Observable<UsuarioAutenticado> {
 
-    return this.http.get<UsuarioResponse>(
+    return this.http.get<UsuarioAutenticado>(
       `${this.url}/me`
     ).pipe(
 
       tap(usuario => {
+        this.mensajeAcceso.set('');
         this.usuarioSignal.set(usuario);
       }),
 
       catchError((error: HttpErrorResponse) => {
 
         if (error.status === 401) {
-          this.usuarioSignal.set(null);
+          this.limpiarSesion();
+        } else if (error.status === 403) {
+          this.mensajeAcceso.set('No tienes permiso para acceder a esta pantalla.');
         }
 
         return throwError(() => error);
@@ -110,6 +122,7 @@ export class AuthService {
 
   // 6. Limpiar la sesión local (sesión vencida)
   limpiarSesion(): void {
+    this.mensajeAcceso.set('');
     this.usuarioSignal.set(null);
   }
 
@@ -122,7 +135,7 @@ export class AuthService {
     ).pipe(
 
       tap(() => {
-        this.usuarioSignal.set(null);
+        this.limpiarSesion();
       })
     );
   }

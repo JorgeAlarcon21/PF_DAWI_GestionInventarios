@@ -11,36 +11,38 @@
     <div class="mensaje mensaje-error-pagina" role="alert">{{ mensajeError() }}</div>
   }
 
-  <div class="pagina-rejilla">
+  <div [class.pagina-rejilla]="esAdmin()">
 
-    <section class="tarjeta">
+    @if (esAdmin()) {
+      <section class="tarjeta">
 
-      <h2>{{ editandoId() === null ? 'Nueva categoría' : 'Editar categoría' }}</h2>
+        <h2>{{ editandoId() === null ? 'Nueva categoría' : 'Editar categoría' }}</h2>
 
-      <form [formGroup]="formulario" (ngSubmit)="guardar()" novalidate>
+        <form [formGroup]="formulario" (ngSubmit)="guardar()" novalidate>
 
-        <div class="campo">
-          <label for="nombre">Nombre</label>
-          <input id="nombre" type="text" formControlName="nombre" maxlength="80">
-          @if (formulario.controls.nombre.touched && formulario.controls.nombre.invalid) {
-            <span class="error-campo">El nombre es obligatorio (máximo 80 caracteres)</span>
-          }
-        </div>
+          <div class="campo">
+            <label for="nombre">Nombre</label>
+            <input id="nombre" type="text" formControlName="nombre" maxlength="80">
+            @if (formulario.controls.nombre.touched && formulario.controls.nombre.invalid) {
+              <span class="error-campo">El nombre es obligatorio (máximo 80 caracteres)</span>
+            }
+          </div>
 
-        <div class="acciones-form">
-          <button type="submit" class="btn" [disabled]="guardando()">
-            {{ guardando() ? 'Guardando...' : (editandoId() === null ? 'Registrar' : 'Actualizar') }}
-          </button>
-          @if (editandoId() !== null) {
-            <button type="button" class="btn btn-secundario" (click)="cancelarEdicion()">
-              Cancelar
+          <div class="acciones-form">
+            <button type="submit" class="btn" [disabled]="guardando()">
+              {{ guardando() ? 'Guardando...' : (editandoId() === null ? 'Registrar' : 'Actualizar') }}
             </button>
-          }
-        </div>
+            @if (editandoId() !== null) {
+              <button type="button" class="btn btn-secundario" (click)="cancelarEdicion()">
+                Cancelar
+              </button>
+            }
+          </div>
 
-      </form>
+        </form>
 
-    </section>
+      </section>
+    }
 
     <section class="tarjeta">
 
@@ -53,29 +55,37 @@
       } @else {
         <table class="tabla">
           <thead>
-            <tr><th>ID</th><th>Nombre</th><th>Acciones</th></tr>
+            <tr>
+              <th>ID</th>
+              <th>Nombre</th>
+              @if (esAdmin()) {
+                <th>Acciones</th>
+              }
+            </tr>
           </thead>
           <tbody>
             @for (categoria of categorias(); track categoria.id) {
               <tr>
                 <td>{{ categoria.id }}</td>
                 <td>{{ categoria.nombre }}</td>
-                <td>
-                  <div class="acciones">
-                    @if (eliminandoId() === categoria.id) {
-                      <span>¿Eliminar?</span>
-                      <button type="button" class="btn btn-peligro btn-chico"
-                        (click)="confirmarEliminacion(categoria.id)">Sí, eliminar</button>
-                      <button type="button" class="btn btn-secundario btn-chico"
-                        (click)="cancelarEliminacion()">No</button>
-                    } @else {
-                      <button type="button" class="btn btn-chico"
-                        (click)="editar(categoria)">Editar</button>
-                      <button type="button" class="btn btn-peligro btn-chico"
-                        (click)="pedirConfirmacion(categoria.id)">Eliminar</button>
-                    }
-                  </div>
-                </td>
+                @if (esAdmin()) {
+                  <td>
+                    <div class="acciones">
+                      @if (eliminandoId() === categoria.id) {
+                        <span>¿Eliminar?</span>
+                        <button type="button" class="btn btn-peligro btn-chico"
+                          (click)="confirmarEliminacion(categoria.id)">Sí, eliminar</button>
+                        <button type="button" class="btn btn-secundario btn-chico"
+                          (click)="cancelarEliminacion()">No</button>
+                      } @else {
+                        <button type="button" class="btn btn-chico"
+                          (click)="editar(categoria)">Editar</button>
+                        <button type="button" class="btn btn-peligro btn-chico"
+                          (click)="pedirConfirmacion(categoria.id)">Eliminar</button>
+                      }
+                    </div>
+                  </td>
+                }
               </tr>
             }
           </tbody>

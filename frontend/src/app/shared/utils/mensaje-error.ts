@@ -12,6 +12,10 @@ export function obtenerMensajeError(
     return cuerpo.mensaje;
   }
 
+  if (error.status === 403) {
+    return 'No tienes permiso para realizar esta acción.';
+  }
+
   if (error.status === 0) {
     return 'No se pudo conectar con el servidor.';
   }

@@ -7,6 +7,7 @@ import {
 import { HttpErrorResponse } from '@angular/common/http';
 import { finalize } from 'rxjs';
 
+import { AuthService } from '../../core/services/auth.service';
 import { CategoriaService } from '../../core/services/categoria.service';
 import { Categoria } from './models/categoria.models';
 import { obtenerMensajeError } from '../../shared/utils/mensaje-error';
@@ -20,6 +21,7 @@ export class Categorias implements OnInit {
 
   // 1. Inyección de dependencias
   private readonly fb = inject(FormBuilder);
+  protected readonly esAdmin = inject(AuthService).esAdmin;
   private readonly categoriaService = inject(CategoriaService);
 
   // 2. Estados reactivos
