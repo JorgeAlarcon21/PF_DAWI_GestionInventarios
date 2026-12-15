@@ -11,6 +11,10 @@ import {
   withInterceptors
 } from '@angular/common/http';
 
+import {
+  sesionInterceptor
+} from './core/interceptors/sesion.interceptor';
+
 import { routes } from './app.routes';
 
 import {
@@ -24,7 +28,7 @@ export const appConfig: ApplicationConfig = {
     provideRouter(routes),
 
     provideHttpClient(
-      withInterceptors([authInterceptor])
+      withInterceptors([authInterceptor, sesionInterceptor])
     )
   ]
 };

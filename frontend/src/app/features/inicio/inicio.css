@@ -41,3 +41,24 @@ p {
   border-radius: 8px;
   margin: 24px 0;
 }
+
+.accesos {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.accesos a {
+  padding: 10px 16px;
+  border-radius: 8px;
+  background: #2563eb;
+  color: white;
+  font-size: 14px;
+  font-weight: bold;
+  text-decoration: none;
+}
+
+.accesos a:hover {
+  background: #1d4ed8;
+}

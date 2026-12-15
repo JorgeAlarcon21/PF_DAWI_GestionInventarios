@@ -108,7 +108,12 @@ export class AuthService {
     );
   }
 
-  // 6. Cerrar sesión
+  // 6. Limpiar la sesión local (sesión vencida)
+  limpiarSesion(): void {
+    this.usuarioSignal.set(null);
+  }
+
+  // 7. Cerrar sesión
   logout(): Observable<{ mensaje: string }> {
 
     return this.http.post<{ mensaje: string }>(
