@@ -1,6 +1,7 @@
 package com.cibertec.gestioninventarios.model;
 
 import jakarta.persistence.*;
+import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.NoArgsConstructor;
@@ -25,4 +26,9 @@ public class Usuario {
     @Column(name = "password", nullable = false,
             length = 255)
     private String password;
+
+    @Setter(AccessLevel.NONE)
+    @Enumerated(EnumType.STRING)
+    @Column(name = "rol", nullable = false, length = 5, updatable = false)
+    private RolUsuario rol = RolUsuario.USER;
 }

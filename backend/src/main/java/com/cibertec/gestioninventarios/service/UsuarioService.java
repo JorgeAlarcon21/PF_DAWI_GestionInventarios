@@ -122,6 +122,7 @@ public class UsuarioService {
         return new LoginResponse(
                 usuario.getId(),
                 usuario.getUsername(),
+                usuario.getRol(),
                 "Inicio de sesión exitoso"
         );
     }
